@@ -20,6 +20,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val storePath = (project.findProperty("RELEASE_STORE_FILE") as String?) ?: ""
+            if (storePath.isNotBlank()) {
+                storeFile = file(storePath)
+                storePassword = (project.findProperty("RELEASE_STORE_PASSWORD") as String?) ?: ""
+                keyAlias = (project.findProperty("RELEASE_KEY_ALIAS") as String?) ?: ""
+                keyPassword = (project.findProperty("RELEASE_KEY_PASSWORD") as String?) ?: ""
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -28,6 +40,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            val storePath = (project.findProperty("RELEASE_STORE_FILE") as String?) ?: ""
+            if (storePath.isNotBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             isMinifyEnabled = false

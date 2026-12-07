@@ -23,11 +23,54 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug -PNETIFY_API_KEY="${{ secrets.NETIFY_API_KEY }}"
+      - name: Prepare Release Keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="${{ github.workspace }}/release-keystore.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "store_file=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "store_pass=$KEYSTORE_PASSWORD" >> "$GITHUB_OUTPUT"
+            echo "key_alias=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
+            echo "key_pass=$KEY_PASSWORD" >> "$GITHUB_OUTPUT"
+            echo "mode=permanent" >> "$GITHUB_OUTPUT"
+          else
+            # Fallback sementara jika secret keystore belum diset, agar APK release tetap signed & bisa diinstal
+            TEMP_PASS="netify-temp-release-2026"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias netify \
+              -storepass "$TEMP_PASS" \
+              -keypass "$TEMP_PASS" \
+              -dname "CN=Netify Mobile, OU=Mobile, O=Netify, L=Cianjur, S=West Java, C=ID"
+            echo "store_file=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "store_pass=$TEMP_PASS" >> "$GITHUB_OUTPUT"
+            echo "key_alias=netify" >> "$GITHUB_OUTPUT"
+            echo "key_pass=$TEMP_PASS" >> "$GITHUB_OUTPUT"
+            echo "mode=temporary" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Upload APK Artifact
+      - name: Build Signed Release APK
+        run: |
+          gradle assembleRelease \
+            -PNETIFY_API_KEY="${{ secrets.NETIFY_API_KEY }}" \
+            -PRELEASE_STORE_FILE="${{ steps.keystore.outputs.store_file }}" \
+            -PRELEASE_STORE_PASSWORD="${{ steps.keystore.outputs.store_pass }}" \
+            -PRELEASE_KEY_ALIAS="${{ steps.keystore.outputs.key_alias }}" \
+            -PRELEASE_KEY_PASSWORD="${{ steps.keystore.outputs.key_pass }}"
+
+      - name: Rename Release APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/NetifyMobile-v2.7.11-release.apk
+
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v6
         with:
-          name: NetifyMobile-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: NetifyMobile-release-apk
+          path: app/build/outputs/apk/release/NetifyMobile-v2.7.11-release.apk
