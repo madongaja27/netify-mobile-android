@@ -56,6 +56,13 @@ jobs:
             echo "mode=temporary" >> "$GITHUB_OUTPUT"
           fi
 
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            SHA256=$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep "SHA256:" | head -n 1 | sed 's/.*SHA256: //')
+          else
+            SHA256=$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias netify -storepass "$TEMP_PASS" | grep "SHA256:" | head -n 1 | sed 's/.*SHA256: //')
+          fi
+          echo "### SHA-256 Fingerprint TWA: \`$SHA256\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build Signed Release APK
         run: |
           gradle assembleRelease \
@@ -67,10 +74,10 @@ jobs:
 
       - name: Rename Release APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/NetifyMobile-v2.7.11-release.apk
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/NetifyMobile-v2.7.14-release.apk
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v6
         with:
           name: NetifyMobile-release-apk
-          path: app/build/outputs/apk/release/NetifyMobile-v2.7.11-release.apk
+          path: app/build/outputs/apk/release/NetifyMobile-v2.7.14-release.apk

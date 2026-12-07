@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Netify Mobile</string>
+    <string name="app_name">Netify</string>
+    <string name="twa_launch_url">https://mobile.netify.id/</string>
     <string name="loading_text">Memuat Netify Mobile…</string>
     <string name="offline_title">Tidak Ada Koneksi Internet</string>
     <string name="offline_subtitle">Periksa jaringan Wi-Fi atau data seluler Anda, lalu coba muat ulang.</string>
@@ -8,4 +9,14 @@
     <string name="press_back_again">Tekan sekali lagi untuk keluar</string>
     <string name="notif_channel_name">Notifikasi Netify</string>
     <string name="notif_channel_desc">Pemberitahuan operasional, tiket PSB, gangguan, dan topup Netify Mobile</string>
+
+    <string name="asset_statements" translatable="false">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {
+                \"namespace\": \"web\",
+                \"site\": \"https://mobile.netify.id\"
+            }
+        }]
+    </string>
 </resources>

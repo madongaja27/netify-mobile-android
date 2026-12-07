@@ -11,8 +11,8 @@ android {
         applicationId = "id.netify.mobile"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "2.7.11"
+        versionCode = 2
+        versionName = "2.7.14"
 
         val apiKey = (project.findProperty("NETIFY_API_KEY") as String?) ?: ""
         buildConfigField("String", "NETIFY_API_KEY", "\"$apiKey\"")
@@ -73,4 +73,5 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")
 }

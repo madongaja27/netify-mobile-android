@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
     <color name="netify_primary">#4EACB2</color>
-    <color name="netify_primary_dark">#3B8D92</color>
+    <color name="netify_primary_dark">#0F766E</color>
     <color name="netify_bg">#D9EEF0</color>
     <color name="netify_surface">#FFFFFF</color>
     <color name="netify_text_primary">#0F172A</color>

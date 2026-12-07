@@ -8,4 +8,12 @@
         <item name="android:navigationBarColor">@color/netify_surface</item>
         <item name="android:windowBackground">@color/netify_bg</item>
     </style>
+
+    <style name="Theme.NetifySplash" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:windowBackground">@drawable/bg_splash_grad_1</item>
+    </style>
 </resources>
