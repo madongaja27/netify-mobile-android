@@ -22,8 +22,8 @@ class SplashActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var launched = false
 
-    private val notifPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
+    private val startupPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
     ) { _ ->
         scheduleLaunchTwa(450L)
     }
@@ -65,13 +65,24 @@ class SplashActivity : AppCompatActivity() {
         }
         logoAnim.start()
 
-        // Minta izin notifikasi pada Android 13+ sebelum membuka TWA agar Web Push langsung aktif
+        // Minta izin Notifikasi (Android 13+) & GPS sebelum membuka TWA
+        val needed = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
+            needed.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+
+        if (needed.isNotEmpty()) {
             handler.postDelayed({
-                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                startupPermissionLauncher.launch(needed.toTypedArray())
             }, 600L)
         } else {
             scheduleLaunchTwa(1050L)
