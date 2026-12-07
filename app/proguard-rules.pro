@@ -5,5 +5,6 @@
 }
 -keep public class id.netify.mobile.NetifyJsBridge { *; }
 
-# Pertahankan Worker untuk WorkManager
+# Pertahankan Worker & FCM Messaging Service
 -keep public class id.netify.mobile.NotificationSyncWorker { *; }
+-keep public class id.netify.mobile.NetifyFirebaseMessagingService { *; }

@@ -11,6 +11,7 @@ object AppConfig {
     const val PREFS_NAME = "netify_mobile_prefs"
     const val KEY_SAVED_SPA_VERSION = "saved_spa_version"
     const val KEY_AUTH_TOKEN = "auth_jwt_token"
+    const val KEY_FCM_TOKEN = "fcm_device_token"
     const val KEY_LAST_NOTIFIED_ID = "last_notified_id"
 
     const val NOTIF_CHANNEL_ID = "netify_mobile_notifications"

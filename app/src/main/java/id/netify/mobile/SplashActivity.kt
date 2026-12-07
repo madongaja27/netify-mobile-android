@@ -25,7 +25,7 @@ class SplashActivity : AppCompatActivity() {
     private val startupPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ ->
-        scheduleLaunchTwa(450L)
+        scheduleLaunchMain(450L)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +33,7 @@ class SplashActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash)
 
         NotificationHelper.ensureChannel(this)
+        NetifyFirebaseMessagingService.refreshTokenSafely(applicationContext)
 
         // Jalankan animasi gradasi latar belakang yang halus
         val splashRoot = findViewById<FrameLayout>(R.id.splashRoot)
@@ -65,7 +66,7 @@ class SplashActivity : AppCompatActivity() {
         }
         logoAnim.start()
 
-        // Minta izin Notifikasi (Android 13+) & GPS sebelum membuka TWA
+        // Minta izin Notifikasi (Android 13+) & GPS sebelum membuka WebView utama
         val needed = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -85,23 +86,19 @@ class SplashActivity : AppCompatActivity() {
                 startupPermissionLauncher.launch(needed.toTypedArray())
             }, 600L)
         } else {
-            scheduleLaunchTwa(1050L)
+            scheduleLaunchMain(1050L)
         }
     }
 
-    private fun scheduleLaunchTwa(delayMs: Long) {
+    private fun scheduleLaunchMain(delayMs: Long) {
         handler.postDelayed({
             if (launched || isFinishing) return@postDelayed
             launched = true
-            try {
-                val twaIntent = Intent(this, TwaLauncherActivity::class.java).apply {
-                    data = intent?.data
-                }
-                startActivity(twaIntent)
-            } catch (_: Exception) {
-                // Fallback ke WebView jika perangkat tidak memiliki browser pendukung TWA
-                startActivity(Intent(this, MainActivity::class.java))
+            val mainIntent = Intent(this, MainActivity::class.java).apply {
+                intent?.extras?.let { putExtras(it) }
+                data = intent?.data
             }
+            startActivity(mainIntent)
             finish()
         }, delayMs)
     }

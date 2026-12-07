@@ -5,7 +5,7 @@ import android.webkit.JavascriptInterface
 
 /**
  * Bridge JavaScript <-> Android Native (diakses via window.NetifyAndroid di WebView).
- * Menghubungkan sesi login SPA, notifikasi foreground, dan deteksi versi APP_VERSION.
+ * Menghubungkan sesi login SPA, token FCM, notifikasi foreground, dan deteksi APP_VERSION.
  */
 class NetifyJsBridge(
     private val context: Context,
@@ -33,6 +33,11 @@ class NetifyJsBridge(
             }
             NotificationSyncWorker.schedule(context)
         }
+    }
+
+    @JavascriptInterface
+    fun getFcmToken(): String {
+        return prefs.getString(AppConfig.KEY_FCM_TOKEN, "").orEmpty()
     }
 
     @JavascriptInterface

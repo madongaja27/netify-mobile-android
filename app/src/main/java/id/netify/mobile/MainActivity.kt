@@ -131,6 +131,16 @@ class MainActivity : AppCompatActivity() {
 
         NotificationHelper.ensureChannel(this)
         versionCacheManager = VersionCacheManager(this)
+        NetifyFirebaseMessagingService.refreshTokenSafely(applicationContext) {
+            runOnUiThread {
+                if (hasLoadedOnce) {
+                    webView.evaluateJavascript(
+                        "window.dispatchEvent(new Event('auth:switched'));",
+                        null
+                    )
+                }
+            }
+        }
 
         extractNotificationTarget(intent)
         setupWebView()
@@ -193,6 +203,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun extractNotificationTarget(intent: Intent?) {
         val target = intent?.getStringExtra(AppConfig.EXTRA_NOTIF_TARGET_URL)?.trim()
+            ?.ifEmpty { null }
+            ?: intent?.getStringExtra("url")?.trim()?.ifEmpty { null }
+            ?: intent?.getStringExtra("target_url")?.trim()?.ifEmpty { null }
         if (!target.isNullOrEmpty()) {
             pendingNotificationUrl = target
         }
