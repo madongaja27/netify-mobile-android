@@ -30,11 +30,8 @@
         android:name="android.hardware.location.gps"
         android:required="false" />
 
-    <!-- Package visibility (Android 11+) untuk Custom Tabs / TWA, kamera, WhatsApp, dan Google Maps -->
+    <!-- Package visibility (Android 11+) untuk kamera, WhatsApp, dan Google Maps -->
     <queries>
-        <intent>
-            <action android:name="android.support.customtabs.action.CustomTabsService" />
-        </intent>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
